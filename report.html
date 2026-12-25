@@ -1575,12 +1575,12 @@ function renderCustomer() {
 // 加購項目簡稱：優先用商品清單試算表「加購簡稱」分頁（全名／簡稱兩欄），查不到再用這份內建預設，
 // 都查不到就顯示加購項目全名（紫色虛線底線提醒去補簡稱）
 const DEFAULT_ADDON_ABBR = {
-  '代辦驗車+領牌+三年強制險':'牌', '防水車頭罩':'罩', '電壓表':'壓', '後照鏡':'鏡',
-  '尾箱尾架':'架箱', '第三人責任險（一年）':'險', '大鎖':'鎖', '充電計時器':'時', '託運服務':'運'
+  '代辦驗車+領牌+三年強制險':'牌', '防水車頭罩':'罩', '電壓表':'壓', '後照鏡':'鏡','託運':'運',
+  '尾箱S尾架':'小箱架', '尾箱M尾架':'大箱架','第三人責任險（一年）':'責任險', '大鎖':'鎖', '充電計時器':'計','手機支架':'手機架','前座兒童椅':'前椅','後座圍欄':'後圍', '託運>指定站點':'運（站）', '託運>到府':'運（府）'
 };
 let addonAbbrMap = Object.assign({}, DEFAULT_ADDON_ABBR);
 // 交付下拉選項：優先用商品清單試算表「交付選項」分頁（「選項」一欄），載入失敗用預設
-let deliveryOptions = ['自取','託運'];
+let deliveryOptions = ['自取','翔順','阿俊','MARK'];
 
 async function fetchProductTab(name) {
   const url = `https://docs.google.com/spreadsheets/d/${PRODUCT_SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(name)}&headers=1&_ts=${Date.now()}`;
