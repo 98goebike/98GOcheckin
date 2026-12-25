@@ -279,6 +279,45 @@ tr:last-child td{border-bottom:none;}
   .tool-card-summary { display:block; margin-left:0; text-align:left; margin-top:2px; }
   .tool-card-head { flex-wrap:wrap; }
 }
+
+/* ── 任務清單：訂單助手（卡片內）／車輛登記 ── */
+.task-assist-toggle { width:100%; text-align:left; font-family:inherit; font-size:13px; font-weight:700; color:var(--blue); background:#F0F6FD; border:none; border-top:1px solid var(--gray2); padding:.6rem 1rem; cursor:pointer; display:flex; gap:8px; align-items:center; }
+.task-assist-toggle:hover { background:#E6F1FB; }
+.task-assist-toggle .hint { font-weight:400; font-size:12px; color:var(--gray5); margin-left:auto; }
+.task-assist-wrap { border-top:1px solid var(--gray2); }
+.task-assist-wrap .order-tools { border-bottom:none; }
+.reg-grid { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 8px; }
+.reg-grid > div { flex:1 1 180px; min-width:150px; }
+.reg-grid label { font-size:12px; font-weight:600; color:var(--gray5); display:block; margin-bottom:3px; }
+.reg-grid input { width:100%; padding:7px 10px; border:1.5px solid var(--gray3); border-radius:6px; font-size:13px; font-family:inherit; }
+.reg-grid input:focus { outline:none; border-color:var(--brand); }
+.reg-msg { font-size:12px; margin-left:8px; }
+.task-deliver-sel { padding:3px 6px; border:1px solid var(--gray3); border-radius:6px; font-size:12px; font-family:inherit; background:#fff; color:var(--text); }
+
+/* ── 所有記錄（日記表樣式） ── */
+.rec-group { margin-bottom:1.25rem; border-radius:12px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,.06); background:#fff; }
+.rec-hdr { display:flex; align-items:center; gap:8px; padding:.7rem 1rem; font-weight:700; font-size:14px; color:#fff; flex-wrap:wrap; }
+.rec-hdr .hint { font-weight:400; font-size:11.5px; opacity:.85; }
+.rec-hdr .count { margin-left:auto; font-weight:600; font-size:12px; background:rgba(255,255,255,.22); padding:2px 10px; border-radius:99px; }
+.rec-pending .rec-hdr { background:#C0392B; } .rec-ready .rec-hdr { background:#185FA5; }
+.rec-done .rec-hdr { background:#1D9E75; } .rec-cancel .rec-hdr { background:#888; }
+.rec-filter { display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:.6rem 1rem; background:var(--gray1); border-bottom:1px solid var(--gray3); font-size:12px; color:var(--gray5); }
+.rec-filter input[type=date] { padding:3px 6px; border:1px solid var(--gray3); border-radius:6px; font-size:12px; font-family:inherit; }
+.rec-filter button { padding:3px 10px; border-radius:6px; border:1px solid var(--gray3); background:#fff; font-size:11.5px; font-weight:600; font-family:inherit; cursor:pointer; }
+.rec-filter button.on { background:var(--brand); color:#fff; border-color:var(--brand); }
+.rec-empty { padding:1.1rem; text-align:center; color:var(--gray4); font-size:12.5px; font-style:italic; }
+.rec-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+.rec-table th { background:var(--gray1); color:var(--gray5); font-weight:700; font-size:11px; padding:7px 8px; border-bottom:1.5px solid var(--gray3); white-space:nowrap; text-align:left; text-transform:none; }
+.rec-table td { padding:7px 8px; border-bottom:1px solid var(--gray2); white-space:nowrap; vertical-align:top; }
+.rec-table tbody tr:last-child td { border-bottom:none; }
+.rec-table td.wrap { white-space:normal; max-width:170px; }
+.rt-badge { font-size:11px; font-weight:700; padding:2px 8px; border-radius:5px; display:inline-block; }
+.rt-badge.zi { background:#fff; color:var(--brand); border:1.3px solid var(--brand); } .rt-badge.fu { background:var(--brand); color:#fff; }
+.rt-note { color:var(--gray4); font-size:11px; }
+.rt-neg { color:#D32F2F; font-size:11px; font-weight:700; line-height:1.2; }
+.rt-paid { color:#111; font-weight:600; } .rt-free { color:#aaa; } .rt-vnote { color:#5B7A99; } .rt-full { border-bottom:1px dotted var(--purple); }
+.rt-amt { font-weight:600; } .rt-total { color:var(--brand); font-weight:700; }
+.rt-pay { font-weight:700; font-size:12px; }
 </style>
 </head>
 <body>
@@ -418,14 +457,6 @@ tr:last-child td{border-bottom:none;}
         <button onclick="setPurchaseMonth()" style="padding:5px 12px;border-radius:6px;border:1px solid var(--gray3);background:#fff;font-size:12px;font-family:inherit;cursor:pointer;">本月</button>
         <button onclick="setPurchaseYear()" style="padding:5px 12px;border-radius:6px;border:1px solid var(--gray3);background:#fff;font-size:12px;font-family:inherit;cursor:pointer;">本年</button>
         <button onclick="clearPurchase()" style="padding:5px 12px;border-radius:6px;border:1px solid var(--gray3);background:#fff;font-size:12px;font-family:inherit;cursor:pointer;">全部</button>
-        <span style="color:var(--gray3);margin:0 4px;">｜</span>
-        <label>到貨狀態：</label>
-        <select id="purchase-arrival" onchange="renderPurchase()" style="padding:5px 10px;border:1px solid var(--gray3);border-radius:6px;font-size:13px;font-family:inherit;color:var(--text);background:#fff;">
-          <option value="">全部</option>
-          <option value="pending">🚚 已訂購，待到貨（尚未到貨）</option>
-          <option value="partial">🚚 到貨中（缺一項）</option>
-          <option value="arrived">✅ 已到貨（車輛＋電池都到）</option>
-        </select>
       </div>
       <div class="grid2">
         <div class="card">
@@ -447,7 +478,7 @@ tr:last-child td{border-bottom:none;}
         <div class="tbl-wrap">
           <table>
             <thead><tr>
-              <th>成交日期</th><th>預計交車日</th><th>客戶</th><th>手機</th><th>車款</th><th>顏色</th><th>電池規格</th><th>到貨狀態</th>
+              <th>成交日期</th><th>預計交車日</th><th>客戶</th><th>手機</th><th>車款</th><th>顏色</th><th>電池規格</th>
             </tr></thead>
             <tbody id="tbody-purchase-detail"></tbody>
           </table>
@@ -466,11 +497,8 @@ tr:last-child td{border-bottom:none;}
         <label>狀態：</label>
         <select id="delivery-filter" onchange="renderDelivery()">
           <option value="">全部待交車</option>
-          <option value="pending_arrival">🚚 待到貨</option>
-          <option value="partial_arrival">🚚 到貨中(1/2)</option>
           <option value="pending_assembly">🔧 待整備</option>
           <option value="pending_plate">🏷 待掛牌</option>
-          <option value="plating">🏷 掛牌中</option>
           <option value="ready">✅ 可交車</option>
           <option value="done">🎉 已交車</option>
         </select>
@@ -534,51 +562,35 @@ tr:last-child td{border-bottom:none;}
       </div>
     </div>
 
-    <!-- 所有記錄 -->
+    <!-- 所有記錄（日記表樣式） -->
     <div id="tab-records" style="display:none;">
       <div class="filter-row">
-        <input type="text" class="search-input" id="search-input" placeholder="搜尋客戶、車款、Sale..." oninput="filterRecords()">
+        <input type="text" class="search-input" id="search-input" placeholder="搜尋客戶、車款、Sale、車架、車牌..." oninput="filterRecords()">
         <select id="filter-month" onchange="filterRecords()"></select>
         <select id="filter-sale" onchange="filterRecords()">
           <option value="">所有 Sale</option>
         </select>
       </div>
-      <div class="card">
-        <div class="tbl-wrap">
-          <table>
-            <thead><tr>
-              <th></th><th>日期</th><th>單號</th><th>狀態</th><th>客戶</th><th>手機</th>
-              <th>車款</th><th>電池</th><th>總金額</th><th>車架／車牌／馬達</th>
-            </tr></thead>
-            <tbody id="tbody-records"></tbody>
-          </table>
-        </div>
-      </div>
+      <div id="records-groups"></div>
     </div>
 
     <!-- 任務清單 -->
     <div id="tab-tasks" style="display:none;">
       <div class="task-filter-bar">
         <span style="font-size:13px;font-weight:600;color:var(--brand);">篩選：</span>
-        <button class="filter-btn active" onclick="setTaskFilter('pending')" id="tf-pending">待處理</button>
+        <button class="filter-btn active" onclick="setTaskFilter('pending')" id="tf-pending">全部待處理</button>
+        <button class="filter-btn" onclick="setTaskFilter('pending_assembly')" id="tf-pending_assembly">🔧 待整備</button>
+        <button class="filter-btn" onclick="setTaskFilter('pending_plate')" id="tf-pending_plate">🏷 待掛牌</button>
+        <button class="filter-btn" onclick="setTaskFilter('ready')" id="tf-ready">✅ 可交車</button>
+        <button class="filter-btn" onclick="setTaskFilter('noreg')" id="tf-noreg">🔖 待登記車架／車牌</button>
         <button class="filter-btn" onclick="setTaskFilter('today')" id="tf-today">今日交車</button>
         <button class="filter-btn" onclick="setTaskFilter('overdue')" id="tf-overdue">逾期</button>
-        <button class="filter-btn" onclick="setTaskFilter('all')" id="tf-all">全部</button>
         <span style="color:var(--gray3);margin:0 2px;">｜</span>
         <select id="task-filter-model" onchange="renderTasks()" style="padding:5px 10px;border:1px solid var(--gray3);border-radius:6px;font-size:12px;font-family:inherit;color:var(--text);background:#fff;">
           <option value="">所有車型</option>
         </select>
         <select id="task-filter-battery" onchange="renderTasks()" style="padding:5px 10px;border:1px solid var(--gray3);border-radius:6px;font-size:12px;font-family:inherit;color:var(--text);background:#fff;">
           <option value="">所有電池規格</option>
-        </select>
-        <select id="task-filter-status" onchange="renderTasks()" style="padding:5px 10px;border:1px solid var(--gray3);border-radius:6px;font-size:12px;font-family:inherit;color:var(--text);background:#fff;">
-          <option value="">所有狀態</option>
-          <option value="pending_arrival">🚚 待到貨</option>
-          <option value="partial_arrival">🚚 到貨中(1/2)</option>
-          <option value="pending_assembly">🔧 待整備</option>
-          <option value="pending_plate">🏷 待掛牌</option>
-          <option value="plating">🏷 掛牌中</option>
-          <option value="ready">✅ 可交車</option>
         </select>
         <span style="margin-left:auto;font-size:12px;color:var(--gray5);" id="task-count"></span>
       </div>
@@ -623,6 +635,7 @@ async function checkPassword() {
       loadData();
       loadReportProductMaster();
       loadBatteryVoltageData();
+      loadExtraLists();
     } else {
       input.classList.add('error');
       err.textContent = '密碼錯誤，請再試一次';
@@ -1192,15 +1205,6 @@ function clearPurchase() {
   renderPurchase();
 }
 
-// 到貨狀態（車輛到貨／電池到貨）：採購計算跟任務清單共用 getPurchaseFlags() 判斷
-function getArrivalStatus(r) {
-  const flags = getPurchaseFlags(r);
-  const count = (flags.vehicle?1:0) + (flags.battery?1:0);
-  if (count === 2) return 'arrived';
-  if (count === 1) return 'partial';
-  return 'pending';
-}
-
 // 供應商群組勾選狀態：用 Set 記住已勾選的「車款 - 顏色」組合，篩選條件變動時盡量保留
 const purchaseGroupChecked = new Set();
 let purchaseGroupMap = {};
@@ -1226,20 +1230,12 @@ function renderPurchase() {
   const toVal = document.getElementById('purchase-to').value;
   const fromD = fromVal ? new Date(fromVal + 'T00:00:00') : null;
   const toD = toVal ? new Date(toVal + 'T23:59:59') : null;
-  const arrivalVal = document.getElementById('purchase-arrival').value;
 
   const filtered = allData.filter(r => {
     const d = getDate(r, '成交日期');
     if (!d) return false;
     if (fromD && d < fromD) return false;
     if (toD && d > toD) return false;
-    // 到貨狀態篩選只在有選的時候才生效，且只看未交車/未取消的訂單
-    // （不影響「全部」時原本涵蓋所有訂單的統計行為）
-    if (arrivalVal) {
-      const status = getVal(r,'訂單狀態');
-      if (status === '已交車' || status === '已取消') return false;
-      if (getArrivalStatus(r) !== arrivalVal) return false;
-    }
     return true;
   });
 
@@ -1306,7 +1302,6 @@ function renderPurchase() {
 
   // 待處理訂單明細：跟上面圖表共用同一份 filtered，依預計交車日排序（快到的排前面），
   // 快逾期／已逾期用顏色標出來，方便採購優先處理
-  const arrivalBadgeMap = { pending:'🚚 待到貨', partial:'🚚 到貨中(1/2)', arrived:'✅ 已到貨' };
   const today0 = new Date(); today0.setHours(0,0,0,0);
   const detailRows = [...filtered].sort((a,b) => {
     const da = getDate(a,'預計交車日'), db = getDate(b,'預計交車日');
@@ -1316,9 +1311,9 @@ function renderPurchase() {
     return da - db;
   }).map(r => {
     const deliveryRaw = getVal(r,'預計交車日');
-    const arrival = getArrivalStatus(r);
+    const orderStatusP = getVal(r,'訂單狀態');
     let urgency = '';
-    if (arrival !== 'arrived') {
+    if (orderStatusP !== '已交車' && orderStatusP !== '已取消') {
       const dd = getDate(r,'預計交車日');
       if (dd) {
         dd.setHours(0,0,0,0);
@@ -1335,11 +1330,10 @@ function renderPurchase() {
       <td>${getVal(r,'車款')||'—'}</td>
       <td>${getVal(r,'顏色')||'—'}</td>
       <td>${getBatteryLabel(r)||'—'}</td>
-      <td>${arrivalBadgeMap[arrival]}</td>
     </tr>`;
   }).join('');
   document.getElementById('tbody-purchase-detail').innerHTML = detailRows ||
-    '<tr><td colspan="8" style="text-align:center;color:var(--gray4);padding:2rem;">沒有符合條件的訂單</td></tr>';
+    '<tr><td colspan="7" style="text-align:center;color:var(--gray4);padding:2rem;">沒有符合條件的訂單</td></tr>';
 
   // 加價購統計
   const addonMap = {};
@@ -1474,9 +1468,8 @@ function renderDelivery() {
   if (filterVal === 'done') {
     showData = delivered.filter(inRangeByDate);
   } else if (filterVal) {
-    // 跟任務清單共用同一套5階段判斷（getTaskStage），狀態篩選的意義才會一致
-    showData = pending.filter(r => inRange(r) &&
-      getTaskStage(getPurchaseFlags(r), isChecked(r,'已安裝'), isChecked(r,'已掛牌')).key === filterVal);
+    // 跟任務清單共用同一套階段判斷（getTaskStage），狀態篩選的意義才會一致
+    showData = pending.filter(r => inRange(r) && getTaskStage(r).key === filterVal);
   } else {
     showData = pending.filter(inRange);
   }
@@ -1578,59 +1571,211 @@ function renderCustomer() {
     <div class="bar-track"><div class="bar-fill" style="width:${v/srcMax*100}%;background:var(--purple);"><span>${v} 人</span></div></div></div>`).join('')||'<p style="color:var(--gray4);font-size:13px;">尚無資料</p>';
 }
 
-// ====== RECORDS ======
+// ====== RECORDS（日記表樣式：依進度自動分組）======
+// 加購項目簡稱：優先用商品清單試算表「加購簡稱」分頁（全名／簡稱兩欄），查不到再用這份內建預設，
+// 都查不到就顯示加購項目全名（紫色虛線底線提醒去補簡稱）
+const DEFAULT_ADDON_ABBR = {
+  '代辦驗車+領牌+三年強制險':'牌', '防水車頭罩':'罩', '電壓表':'壓', '後照鏡':'鏡',
+  '尾箱尾架':'架箱', '第三人責任險（一年）':'險', '大鎖':'鎖', '充電計時器':'時', '託運服務':'運'
+};
+let addonAbbrMap = Object.assign({}, DEFAULT_ADDON_ABBR);
+// 交付下拉選項：優先用商品清單試算表「交付選項」分頁（「選項」一欄），載入失敗用預設
+let deliveryOptions = ['自取','託運'];
+
+async function fetchProductTab(name) {
+  const url = `https://docs.google.com/spreadsheets/d/${PRODUCT_SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(name)}&headers=1&_ts=${Date.now()}`;
+  const res = await fetch(url, { cache: 'no-store' });
+  const text = await res.text();
+  const m = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\)/);
+  if (!m) return null;
+  const json = JSON.parse(m[1]);
+  if (!json.table || !json.table.cols) return null;
+  const cols = json.table.cols;
+  const labels = cols.map(c => (c.label || c.id || '').replace(/^[A-Za-z]\s+/, '').replace(/\s+/g, ''));
+  const rows = (json.table.rows || []).map(row => cols.map((c, i) => {
+    const cell = row.c[i]; const v = cell ? cell.v : '';
+    return (v === null || v === undefined) ? '' : String(v).trim();
+  }));
+  return { labels, rows };
+}
+async function loadExtraLists() {
+  try {
+    const t = await fetchProductTab('加購簡稱');
+    if (t) {
+      const iN = t.labels.indexOf('全名'), iA = t.labels.indexOf('簡稱');
+      if (iN >= 0 && iA >= 0) t.rows.forEach(r => { if (r[iN] && r[iA]) addonAbbrMap[r[iN]] = r[iA]; });
+    }
+  } catch (e) { console.warn('[加購簡稱] 載入失敗，使用內建預設', e); }
+  try {
+    const t = await fetchProductTab('交付選項');
+    if (t) {
+      const iO = t.labels.indexOf('選項');
+      if (iO >= 0) { const list = t.rows.map(r => r[iO]).filter(Boolean); if (list.length) deliveryOptions = list; }
+    }
+  } catch (e) { console.warn('[交付選項] 載入失敗，使用預設', e); }
+  if (allData.length) { filterRecords(); renderTasks(); }
+}
+
+// 已交車組的日期區間（依實際交車日；沒有實際交車日的舊資料退回尾款收款日期、再退回成交日期）
+let recMode = '30', recFrom = '', recTo = '';
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+function recRangeBounds() {
+  const t = new Date();
+  if (recMode === '30')   { const d = new Date(t); d.setDate(d.getDate()-30); return [ymd(d), ymd(t)]; }
+  if (recMode === 'month'){ return [t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-01', ymd(t)]; }
+  if (recMode === 'year') { return [t.getFullYear()+'-01-01', ymd(t)]; }
+  if (recMode === 'all')  { return ['', '']; }
+  return [recFrom, recTo];
+}
+function setRecRange(m) { recMode = m; filterRecords(); }
+function onRecDateChange() {
+  recFrom = document.getElementById('rec-from').value;
+  recTo = document.getElementById('rec-to').value;
+  recMode = 'custom';
+  filterRecords();
+}
+function recDoneDateStr(r) {
+  const d = getDate(r,'實際交車日') || getDate(r,'尾款收款日期') || getDate(r,'成交日期');
+  return (d && !isNaN(d.getTime())) ? ymd(d) : '';
+}
+function recGroupOf(r) {
+  const st = getVal(r,'訂單狀態');
+  if (st === '已取消') return 'cancel';
+  if (st === '已交車') return 'done';
+  return getTaskStage(r).key === 'ready' ? 'ready' : 'pending';
+}
+function fmtMD(v) {
+  const d = (v instanceof Date) ? v : getDate({_k:v},'_k');
+  if (!d || isNaN(d.getTime())) return '';
+  const md = (d.getMonth()+1) + '/' + d.getDate();
+  return d.getFullYear() === new Date().getFullYear() ? md : String(d.getFullYear()).slice(2) + '/' + md;
+}
+const fmtNum = n => n ? Math.round(n).toLocaleString() : '—';
+const dash = '<span class="rt-note">—</span>';
+function recBatteryHtml(r) {
+  const t = getVal(r,'電池類型');
+  const tc = /鉛/.test(t) ? '鉛' : /鋰/.test(t) ? '鋰' : (t ? t.charAt(0) : '');
+  const num = v => { const f = parseFloat(String(v).replace(/[^\d.]/g,'')); return isNaN(f) ? '' : String(f); };
+  const n = num(getVal(r,'電池規格(V)')) + num(getVal(r,'電池規格(ah)'));
+  const main = [tc, n].filter(Boolean).join(tc && n ? '_' : '');
+  const note = getVal(r,'電池備註');
+  if (!main && !note) return dash;
+  return escHtml(main) + (note ? `<div class="rt-note">${escHtml(note)}</div>` : '');
+}
+function recSpecialHtml(r) {
+  const parts = [];
+  const raw = getVal(r,'加價購項目');
+  if (raw) raw.split('、').filter(Boolean).forEach(i => {
+    const p = i.split(':'); const name = p[0].trim(); const price = p[1] ? parseFloat(p[1]) : 0;
+    const ab = addonAbbrMap[name];
+    const cls = price > 0 ? 'rt-paid' : 'rt-free';
+    parts.push(ab ? `<span class="${cls}">${escHtml(ab)}</span>` : `<span class="${cls} rt-full" title="加購簡稱表查不到，顯示全名">${escHtml(name)}</span>`);
+  });
+  const vn = getVal(r,'車輛備註');
+  if (vn) parts.push(`<span class="rt-vnote">${escHtml(vn)}</span>`);
+  return parts.join('+') || dash;
+}
+function recPayText(r) {
+  const dm = getVal(r,'訂金支付方式'), bm = getVal(r,'尾款支付方式');
+  const dep = getNum(r,'訂金'), bal = getNum(r,'尾款');
+  if (dep <= 0) return bm || dm || '';
+  if (bal <= 0) return dm || bm || '';
+  if (!dm || !bm || dm === bm) return dm || bm || '';
+  return dm + '／' + bm;
+}
+function recAreaText(r) {
+  const c = getVal(r,'縣市').replace(/[市縣]$/,'');
+  const d = getVal(r,'行政區').replace(/[區鎮鄉市]$/,'');
+  return c + d;
+}
+function recRowHtml(r) {
+  const vt = getVal(r,'車種類型');
+  const tb = vt === '微電車' ? ['zi','自'] : vt === '電輔車' ? ['fu','輔'] : ['','—'];
+  const light = vt === '電輔車';
+  const disc = getNum(r,'折扣金額');
+  const addonAmt = getNum(r,'加價購金額');
+  const frame = getVal(r,'車架號碼'), plate = getVal(r,'車牌號碼');
+  const paid = isChecked(r,'尾款已收') || getNum(r,'尾款') <= 0;
+  const delivered = fmtMD(getDate(r,'實際交車日'));
+  return `<tr>
+    <td>${fmtMD(getDate(r,'成交日期')) || dash}</td>
+    <td><span class="rt-badge ${tb[0]}">${tb[1]}</span></td>
+    <td style="font-weight:600;">${escHtml(getVal(r,'車款'))}</td>
+    <td>${escHtml(getVal(r,'顏色'))}</td>
+    <td>${recBatteryHtml(r)}</td>
+    <td>${fmtNum(getNum(r,'車輛售價'))}</td>
+    <td class="wrap">${recSpecialHtml(r)}</td>
+    <td class="rt-amt">${fmtNum(addonAmt)}${disc > 0 ? `<div class="rt-neg">-${Math.round(disc).toLocaleString()}</div>` : ''}</td>
+    <td class="rt-total">${fmtNum(getNum(r,'總金額'))}</td>
+    <td><span class="rt-pay">${escHtml(recPayText(r)) || dash}</span></td>
+    <td><input type="checkbox" ${paid?'checked':''} disabled></td>
+    <td class="rt-amt">${fmtNum(getNum(r,'訂金'))}</td>
+    <td>${fmtMD(getDate(r,'訂金日期')) || dash}</td>
+    <td class="rt-amt">${fmtNum(getNum(r,'尾款'))}</td>
+    <td>${fmtMD(getDate(r,'尾款收款日期')) || dash}</td>
+    <td>${escHtml(getVal(r,'交付')) || dash}</td>
+    <td>${delivered || dash}</td>
+    <td>${escHtml(recAreaText(r)) || dash}</td>
+    <td>${escHtml(getVal(r,'姓名'))}</td>
+    <td>${escHtml(getVal(r,'手機號碼'))}</td>
+    <td>${escHtml(getVal(r,'從哪裡認識我們')) || dash}</td>
+    <td class="rt-note">${escHtml(frame) || '—'}</td>
+    <td>${light && !plate ? '<span class="rt-note">免掛牌</span>' : (escHtml(plate) || dash)}</td>
+  </tr>`;
+}
+const REC_HEAD = '<tr><th>成交日</th><th>類型</th><th>車型</th><th>顏色</th><th>電池</th><th>價格</th><th>特殊需求</th><th>加價</th><th>總價</th><th>支付</th><th>完款</th><th>訂金</th><th>訂金日期</th><th>尾款</th><th>尾款日期</th><th>交付</th><th>實際交車日</th><th>區域</th><th>聯絡人</th><th>電話</th><th>來源</th><th>車架號碼</th><th>車牌號碼</th></tr>';
+
 function filterRecords() {
   const q = (document.getElementById('search-input').value||'').toLowerCase();
   const ym = document.getElementById('filter-month').value;
   const sale = document.getElementById('filter-sale').value;
-  const filtered = allData.filter(r => {
+  const base = allData.filter(r => {
     if (ym && getYM(r)!==ym) return false;
     if (sale && getVal(r,'Sale')!==sale) return false;
     if (q) {
-      const haystack = [getVal(r,'姓名'),getVal(r,'車款'),getVal(r,'Sale'),getVal(r,'單號'),getVal(r,'手機號碼')].join(' ').toLowerCase();
+      const haystack = [getVal(r,'姓名'),getVal(r,'車款'),getVal(r,'Sale'),getVal(r,'單號'),getVal(r,'手機號碼'),getVal(r,'車架號碼'),getVal(r,'車牌號碼')].join(' ').toLowerCase();
       if (!haystack.includes(q)) return false;
     }
     return true;
   });
-  document.getElementById('tbody-records').innerHTML = filtered.sort((a,b)=>getVal(b,'單號').localeCompare(getVal(a,'單號'))).map(r => {
-    const orderId = getVal(r,'單號');
-    const safeId = domSafeId(orderId);
-    const battery = [getVal(r,'電池類型'), getVal(r,'電池規格(V)'), getVal(r,'電池規格(ah)'), getVal(r,'電池備註')].filter(Boolean).join(' ');
-    const frame = getVal(r,'車架號碼');
-    const motor = getVal(r,'馬達編號');
-    const plate = getVal(r,'車牌號碼');
-    const isDelivered = getVal(r,'訂單狀態') === '已交車';
-    return `<tr class="record-row" onclick="toggleOrderTools('${escAttr(orderId)}')">
-    <td class="record-expand-cell" id="arrow-${safeId}">▶</td>
-    <td>${getVal(r,'成交日期')}</td>
-    <td style="font-size:11px;color:var(--gray4);">${fmtOrderId(orderId)}</td>
-    <td>${isDelivered ? '<span class="status-done">✅ 已交車</span>' : '<span class="status-pending">未交車</span>'}</td>
-    <td>${getVal(r,'姓名')}</td>
-    <td>${getVal(r,'手機號碼')}</td>
-    <td>${getVal(r,'車款')}</td>
-    <td>${battery||'—'}</td>
-    <td style="font-weight:600;">${fmtMoney(getNum(r,'總金額'))}</td>
-    <td class="inline-edit-cell" onclick="event.stopPropagation()">
-      <div class="inline-edit-row">
-        <input type="text" class="inline-input" id="frame-input-${safeId}" value="${escAttr(frame)}" placeholder="車架號碼">
-        <button class="inline-save-btn" id="frame-save-btn-${safeId}" onclick="saveOrderFrame('${escAttr(orderId)}')" title="儲存車架號碼">💾</button>
-      </div>
-      <div class="inline-err" id="frame-err-${safeId}"></div>
-      <div class="inline-edit-row">
-        <input type="text" class="inline-input" id="plate-input-${safeId}" value="${escAttr(plate)}" placeholder="車牌號碼">
-        <button class="inline-save-btn" id="plate-save-btn-${safeId}" onclick="saveOrderPlate('${escAttr(orderId)}')" title="儲存車牌號碼">💾</button>
-      </div>
-      <div class="inline-err" id="plate-err-${safeId}"></div>
-      <div class="inline-edit-row">
-        <input type="text" class="inline-input" id="motor-input-${safeId}" value="${escAttr(motor)}" placeholder="馬達編號（選填）">
-        <button class="inline-save-btn" id="motor-save-btn-${safeId}" onclick="saveOrderMotor('${escAttr(orderId)}')" title="儲存馬達編號">💾</button>
-      </div>
-    </td>
-  </tr>
-  <tr class="tools-row" id="tools-${safeId}" style="display:none;" data-order-id="${escAttr(orderId)}">
-    <td colspan="10"></td>
-  </tr>`;
-  }).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--gray4);padding:2rem;">沒有符合的記錄</td></tr>';
+  const groups = { pending:[], ready:[], done:[], cancel:[] };
+  base.forEach(r => groups[recGroupOf(r)].push(r));
+  const asc = (a,b) => {
+    const da = getDate(a,'成交日期'), db = getDate(b,'成交日期');
+    const ta = da ? da.getTime() : 0, tb = db ? db.getTime() : 0;
+    if (ta !== tb) return ta - tb;
+    return getVal(a,'單號').localeCompare(getVal(b,'單號'));
+  };
+  Object.values(groups).forEach(g => g.sort(asc));
+
+  const [from, to] = recRangeBounds();
+  const doneAll = groups.done;
+  const doneShown = doneAll.filter(r => {
+    if (!from && !to) return true;
+    const ds = recDoneDateStr(r);
+    if (!ds) return false;
+    if (from && ds < from) return false;
+    if (to && ds > to) return false;
+    return true;
+  });
+
+  const meta = [
+    { key:'pending', cls:'rec-pending', title:'⬆ 待交車', hint:'尚未交車・車輛還沒準備好', rows:groups.pending, total:groups.pending.length },
+    { key:'ready',   cls:'rec-ready',   title:'➡ 已準備就緒', hint:'尚未交車・整備組裝與掛牌作業已完成（電輔車免掛牌）', rows:groups.ready, total:groups.ready.length },
+    { key:'done',    cls:'rec-done',    title:'⬇ 已交車', hint:'checkin 交車登記已完成', rows:doneShown, total:doneAll.length },
+  ];
+  if (groups.cancel.length) meta.push({ key:'cancel', cls:'rec-cancel', title:'已取消', hint:'', rows:groups.cancel, total:groups.cancel.length });
+
+  const B = (m,l) => `<button class="${recMode===m?'on':''}" onclick="setRecRange('${m}')">${l}</button>`;
+  document.getElementById('records-groups').innerHTML = meta.map(g => {
+    const countText = g.key === 'done' ? `${g.rows.length} 筆（共 ${g.total} 筆）` : `${g.rows.length} 筆`;
+    let html = `<div class="rec-group ${g.cls}"><div class="rec-hdr">${g.title}<span class="hint">${g.hint}</span><span class="count">${countText}</span></div>`;
+    if (g.key === 'done') {
+      html += `<div class="rec-filter">實際交車日區間：<input type="date" id="rec-from" value="${from}" onchange="onRecDateChange()"> ～ <input type="date" id="rec-to" value="${to}" onchange="onRecDateChange()"> ${B('month','本月')}${B('30','近30天')}${B('year','今年')}${B('all','全部')}</div>`;
+    }
+    if (!g.rows.length) return html + '<div class="rec-empty">目前沒有訂單</div></div>';
+    return html + `<div class="tbl-wrap"><table class="rec-table"><thead>${REC_HEAD}</thead><tbody>${g.rows.map(recRowHtml).join('')}</tbody></table></div></div>`;
+  }).join('');
 }
 
 // ====== TAB SWITCH ======
@@ -1653,7 +1798,7 @@ let taskFilter = 'pending';
 
 function setTaskFilter(f) {
   taskFilter = f;
-  ['pending','today','overdue','all'].forEach(k => {
+  ['pending','pending_assembly','pending_plate','ready','noreg','today','overdue'].forEach(k => {
     const el = document.getElementById('tf-'+k);
     if (el) el.classList.toggle('active', k===f);
   });
@@ -1665,15 +1810,21 @@ function getBatteryLabel(r) {
   return [getVal(r,'電池類型'), getVal(r,'電池規格(V)'), getVal(r,'電池規格(ah)'), getVal(r,'電池備註')].filter(Boolean).join(' ');
 }
 
-// 5階段流程目前卡在哪一關，任務卡片的狀態徽章跟「狀態」篩選器共用同一套判斷
-function getTaskStage(flags, isInstalled, isRegistered) {
-  const arrivedCount = (flags.vehicle?1:0) + (flags.battery?1:0);
-  if (arrivedCount===2 && isInstalled && isRegistered) return { key:'ready',            cls:'s-ready',   label:'✅ 可交車' };
-  if (isRegistered)                                    return { key:'plating',          cls:'s-working', label:'🏷 掛牌中' };
-  if (isInstalled)                                     return { key:'pending_plate',    cls:'s-working', label:'🏷 待掛牌' };
-  if (arrivedCount===2)                                return { key:'pending_assembly', cls:'s-working', label:'🔧 待整備' };
-  if (arrivedCount===1)                                return { key:'partial_arrival',  cls:'s-working', label:'🚚 到貨中(1/2)' };
-  return                                                      { key:'pending_arrival',  cls:'s-none',    label:'🚚 待到貨' };
+// 車種／狀態共用判斷（任務清單、出貨進度、所有記錄三處共用同一套，意義才會一致）
+// 電輔車不需要掛牌；微電車「車架號碼＋車牌號碼都已回填」視為已掛牌（不必再手動勾「掛牌作業」）
+function isLightVehicle(r) { return getVal(r,'車種類型') === '電輔車'; }
+function isRegisteredEff(r) {
+  if (isChecked(r,'已掛牌')) return true;
+  return !isLightVehicle(r) && !!getVal(r,'車架號碼') && !!getVal(r,'車牌號碼');
+}
+// 階段：待整備 → 待掛牌 → 可交車（電輔車整備組裝完成即可交車）
+function getTaskStage(r) {
+  const installed = isChecked(r,'已安裝');
+  const light = isLightVehicle(r);
+  const registered = isRegisteredEff(r);
+  if (installed && (light || registered)) return { key:'ready',            cls:'s-ready',   label:'✅ 可交車' };
+  if (installed)                          return { key:'pending_plate',    cls:'s-working', label:'🏷 待掛牌' };
+  return                                         { key:'pending_assembly', cls:(registered ? 's-working' : 's-none'), label:'🔧 待整備' };
 }
 
 // 車型／電池規格下拉選單：用目前「待處理」範圍內實際出現過的值動態產生選項，
@@ -1837,9 +1988,17 @@ function saveShipConfig(orderId) {
   }, 20000);
 }
 
+// 訂單助手展開狀態：重繪（勾選、儲存、載入完成）時不會被收合回去
+const taskAssistExpanded = new Set();
+const toolCardState = {};          // 訂單助手內各張工作卡的展開狀態（重繪不會被收合）
+const receiptLinkCache = {};       // 收據連結快取（同一張訂單不重複向 Apps Script 要）
+
 function renderTasks() {
   if (!allData.length) return;
   const now = new Date(); now.setHours(0,0,0,0);
+  // 「領牌前通知」文字框是人員手動填日期的內容，重繪前先記住，重繪後放回去
+  const keepMsg2 = {};
+  document.querySelectorAll('#task-grid textarea[id^="msg2-"]').forEach(t => { keepMsg2[t.id] = t.value; });
 
   // 篩選器的下拉選項只從「待處理範圍」（排除已交車/已取消）內的資料產生
   const pendingPool = allData.filter(r => {
@@ -1849,14 +2008,16 @@ function renderTasks() {
   populateTaskFilterDropdowns(pendingPool);
   const modelFilter = document.getElementById('task-filter-model')?.value || '';
   const batteryFilter = document.getElementById('task-filter-battery')?.value || '';
-  const statusFilter = document.getElementById('task-filter-status')?.value || '';
 
   const filtered = pendingPool.filter(r => {
     if (modelFilter && getVal(r,'車款') !== modelFilter) return false;
     if (batteryFilter && getBatteryLabel(r) !== batteryFilter) return false;
-    if (statusFilter) {
-      const stage = getTaskStage(getPurchaseFlags(r), isChecked(r,'已安裝'), isChecked(r,'已掛牌'));
-      if (stage.key !== statusFilter) return false;
+    if (taskFilter === 'pending_assembly' || taskFilter === 'pending_plate' || taskFilter === 'ready') {
+      if (getTaskStage(r).key !== taskFilter) return false;
+    }
+    if (taskFilter === 'noreg') {
+      // 待登記：車架號碼沒填，或（微電車）車牌號碼沒填
+      if (!(!getVal(r,'車架號碼') || (!isLightVehicle(r) && !getVal(r,'車牌號碼')))) return false;
     }
     const raw = getVal(r,'預計交車日');
     const d = raw ? new Date(raw) : null;
@@ -1864,15 +2025,8 @@ function renderTasks() {
 
     if (taskFilter === 'today')   return d && d.getTime() === now.getTime();
     if (taskFilter === 'overdue') return d && d < now;
-    if (taskFilter === 'pending') return true; // 全部待處理
-    return true; // all
-  }).sort((a,b) => {
-    const da = getDate(a,'預計交車日'), db = getDate(b,'預計交車日');
-    if (!da && !db) return 0;
-    if (!da) return 1;
-    if (!db) return -1;
-    return da - db;
-  });
+    return true;
+  }).sort((a,b) => getVal(b,'單號').localeCompare(getVal(a,'單號'))); // 最新訂單置頂（單號 YYMMDD-HHmm 越大越新）
 
   document.getElementById('task-count').textContent = `共 ${filtered.length} 筆`;
 
@@ -1883,6 +2037,9 @@ function renderTasks() {
   }
 
   grid.innerHTML = filtered.map(r => renderTaskCard(r, now)).join('');
+  // 已展開的訂單助手重新畫出內容
+  filtered.forEach(r => { const oid = getVal(r,'單號'); if (taskAssistExpanded.has(oid)) renderOrderTools(oid); });
+  Object.keys(keepMsg2).forEach(id => { const t = document.getElementById(id); if (t && keepMsg2[id]) t.value = keepMsg2[id]; });
 }
 
 function renderTaskCard(r, now) {
@@ -1901,8 +2058,13 @@ function renderTaskCard(r, now) {
   const raw      = getVal(r,'預計交車日');
   const balAmt   = getNum(r,'尾款');
   const isInstalled  = isChecked(r,'已安裝') || false;
-  const isRegistered = isChecked(r,'已掛牌') || false;
-  const flags = getPurchaseFlags(r);
+  const light = isLightVehicle(r);
+  const isRegistered = isRegisteredEff(r);
+  const assistOpen = taskAssistExpanded.has(id);
+  const curDeliv = getVal(r,'交付');
+  const delivOpts = deliveryOptions.slice();
+  if (curDeliv && !delivOpts.includes(curDeliv)) delivOpts.push(curDeliv);
+  const deliverOptionsHtml = '<option value="">未選擇</option>' + delivOpts.map(o => `<option value="${escAttr(o)}" ${o===curDeliv?'selected':''}>${escHtml(o)}</option>`).join('');
 
   // 日期判斷
   let cardClass = '', dateClass = 'future-date', dateLabel = '';
@@ -1921,11 +2083,11 @@ function renderTaskCard(r, now) {
     dateLabel = '📅 未定交車日';
   }
 
-  // 狀態（依「訂單產生→到貨→整備組裝→掛牌作業→準備交車」5階段判斷目前卡在哪一關）
-  const stage = getTaskStage(flags, isInstalled, isRegistered);
+  // 狀態（依「訂單產生→整備組裝→掛牌作業→準備交車」判斷目前卡在哪一關；電輔車免掛牌）
+  const stage = getTaskStage(r);
   const statusClass = stage.cls, statusLabel = stage.label;
 
-  const stepperHtml = buildProgressStepper(flags, isInstalled, isRegistered);
+  const stepperHtml = buildProgressStepper(r);
 
   // 電池
   const battery = getBatteryLabel(r);
@@ -2025,57 +2187,41 @@ function renderTaskCard(r, now) {
       </div>
       <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
         ${balHtml}
+        <label class="task-check-item">交付
+          <select class="task-deliver-sel" onchange="saveDeliveryMethod('${id}', this)">${deliverOptionsHtml}</select>
+        </label>
         <div class="task-checks">
-          <label class="task-check-item">
-            <input type="checkbox" ${flags.vehicle?'checked':''} onchange="togglePurchaseCheck('${id}','vehicle',this.checked)">
-            車輛到貨
-          </label>
-          <label class="task-check-item">
-            <input type="checkbox" ${flags.battery?'checked':''} onchange="togglePurchaseCheck('${id}','battery',this.checked)">
-            電池到貨
-          </label>
           <label class="task-check-item">
             <input type="checkbox" ${isInstalled?'checked':''} onchange="toggleTaskCheck('${id}','已安裝',this.checked)">
             整備組裝
           </label>
-          <label class="task-check-item">
-            <input type="checkbox" ${isRegistered?'checked':''} onchange="toggleTaskCheck('${id}','已掛牌',this.checked)">
+          ${light ? '<span style="font-size:11.5px;color:var(--gray4);">免掛牌</span>' : `<label class="task-check-item" title="車架號碼與車牌號碼都已填寫時，會自動視為已掛牌">
+            <input type="checkbox" ${isRegistered?'checked':''} ${(isRegistered && !isChecked(r,'已掛牌'))?'disabled':''} onchange="toggleTaskCheck('${id}','已掛牌',this.checked)">
             掛牌作業
-          </label>
+          </label>`}
         </div>
       </div>
     </div>
+    <button class="task-assist-toggle" onclick="toggleTaskAssist('${id}')"><span id="assist-arrow-${safeId}">${assistOpen?'▼':'▶'}</span> 📋 訂單助手<span class="hint">車輛登記・LINE 訊息</span></button>
+    <div class="task-assist-wrap" id="tools-${safeId}" style="display:${assistOpen?'block':'none'};"></div>
   </div>`;
 }
 
-// 採購狀態欄位編碼／解碼：用「、」分隔多個到貨項目，例如「車輛到貨、電池到貨」
-// 借用既有的「採購狀態」欄位存放，不需要新增 Sheet 欄位
-function getPurchaseFlags(row) {
-  const tokens = (getVal(row,'採購狀態') || '').split('、').map(s=>s.trim()).filter(Boolean);
-  return { vehicle: tokens.includes('車輛到貨'), battery: tokens.includes('電池到貨') };
-}
-function buildPurchaseStatusText(flags) {
-  const tokens = [];
-  if (flags.vehicle) tokens.push('車輛到貨');
-  if (flags.battery) tokens.push('電池到貨');
-  return tokens.join('、');
-}
-
-// 5階段流程圖：訂單產生／到貨／整備組裝／掛牌作業／準備交車
-// 用顏色深淺表示進度：pending淺灰、partial中間色（到貨只到一半）、done深綠
-function buildProgressStepper(flags, isInstalled, isRegistered) {
-  const arrivedCount = (flags.vehicle?1:0) + (flags.battery?1:0);
+// 4階段流程圖：訂單產生／整備組裝／掛牌作業／準備交車（電輔車免掛牌，該步直接視為完成）
+function buildProgressStepper(r) {
+  const installed = isChecked(r,'已安裝');
+  const light = isLightVehicle(r);
+  const registered = light || isRegisteredEff(r);
   const steps = [
     { label:'訂單產生', state:'done' },
-    { label:'到貨',     state: arrivedCount===2 ? 'done' : arrivedCount===1 ? 'partial' : 'pending' },
-    { label:'整備組裝', state: isInstalled  ? 'done' : 'pending' },
-    { label:'掛牌作業', state: isRegistered ? 'done' : 'pending' },
-    { label:'準備交車', state: (arrivedCount===2 && isInstalled && isRegistered) ? 'done' : 'pending' },
+    { label:'整備組裝', state: installed  ? 'done' : 'pending' },
+    { label: light ? '免掛牌' : '掛牌作業', state: registered ? 'done' : 'pending' },
+    { label:'準備交車', state: (installed && registered) ? 'done' : 'pending' },
   ];
-  return steps.map((s,i) => {
-    const dot = `<div class="step-dot ${s.state}"></div>`;
-    const connector = i < steps.length-1 ? `<div class="step-connector ${s.state==='done'?'done':''}"></div>` : '';
-    return `<div class="step">${dot}<div class="step-label">${s.label}</div></div>${connector}`;
+  return steps.map((st,i) => {
+    const dot = `<div class="step-dot ${st.state}"></div>`;
+    const connector = i < steps.length-1 ? `<div class="step-connector ${st.state==='done'?'done':''}"></div>` : '';
+    return `<div class="step">${dot}<div class="step-label">${st.label}</div></div>${connector}`;
   }).join('');
 }
 
@@ -2104,34 +2250,9 @@ function toggleTaskCheck(orderId, field, checked) {
   document.head.appendChild(script);
 }
 
-function togglePurchaseCheck(orderId, item, checked) {
-  const r = allData.find(row => getVal(row,'單號') === orderId);
-  if (!r) return;
-
-  const flags = getPurchaseFlags(r);
-  if (item === 'vehicle') flags.vehicle = checked; else flags.battery = checked;
-  const newText = buildPurchaseStatusText(flags);
-
-  const cbName = 'cb_' + Date.now();
-  const url = `${APPS_SCRIPT_URL}?action=reportUpdatePrep&orderId=${encodeURIComponent(orderId)}&purchase=${encodeURIComponent(newText)}&token=${encodeURIComponent(getReportSessionToken())}&callback=${cbName}`;
-
-  window[cbName] = function(data) {
-    delete window[cbName]; script.remove();
-    if (data.status === 'ok') {
-      r['採購狀態'] = newText;
-      renderTasks();
-    } else if (data.status === 'not_allowed') {
-      reportRequireLogin('登入已過期，請重新輸入密碼');
-    }
-  };
-  const script = document.createElement('script');
-  script.src = url;
-  document.head.appendChild(script);
-}
-
 // ====================================================================
-// 📋 訂單助手（在「所有記錄」每筆訂單展開內顯示）
-// 原則：只做「查看資料／輸入車架車牌／產生LINE訊息／複製」，
+// 📋 訂單助手（在「任務清單」每張訂單卡片底部展開）
+// 原則：只做「查看資料／登記車架車牌馬達／產生LINE訊息／複製」，
 // 不做流程判斷、不做已通知/未通知記錄、不自動切換下一筆。
 // ====================================================================
 
@@ -2167,6 +2288,14 @@ function loadOrderToolsReceiptLink(orderId, safeId, msg1id, msg6id) {
   const token = getReportSessionToken();
   if (!token) { reportRequireLogin('登入已過期，請重新輸入密碼'); return; }
 
+  const applyLink = (link) => {
+    const m1 = document.getElementById(msg1id); if (m1) m1.value = buildOrderCreatedMessage(orderId, link);
+    const m6 = document.getElementById(msg6id); if (m6) m6.value = buildDeliveryDoneMessage(orderId, link);
+    const l1 = document.getElementById('rlink1-' + safeId); if (l1) l1.href = link;
+    const l6 = document.getElementById('rlink6-' + safeId); if (l6) l6.href = link;
+  };
+  if (receiptLinkCache[orderId]) { applyLink(receiptLinkCache[orderId]); return; }
+
   const cbName = 'cb_rlink_' + Date.now();
   let finished = false;
   const script = document.createElement('script');
@@ -2175,10 +2304,8 @@ function loadOrderToolsReceiptLink(orderId, safeId, msg1id, msg6id) {
     delete window[cbName]; script.remove();
     if (data && data.status === 'ok' && data.receiptToken) {
       const link = buildOrderToolsReceiptLink(orderId, data.receiptToken);
-      const m1 = document.getElementById(msg1id); if (m1) m1.value = buildOrderCreatedMessage(orderId, link);
-      const m6 = document.getElementById(msg6id); if (m6) m6.value = buildDeliveryDoneMessage(orderId, link);
-      const l1 = document.getElementById('rlink1-' + safeId); if (l1) l1.href = link;
-      const l6 = document.getElementById('rlink6-' + safeId); if (l6) l6.href = link;
+      receiptLinkCache[orderId] = link;
+      applyLink(link);
     } else if (data && data.status === 'not_allowed') {
       reportRequireLogin('登入已過期，請重新輸入密碼');
     } else {
@@ -2195,42 +2322,41 @@ function loadOrderToolsReceiptLink(orderId, safeId, msg1id, msg6id) {
   }, 15000);
 }
 
-// ── 展開／收合「訂單助手」列 ──
-function toggleOrderTools(orderId) {
+// ── 展開／收合卡片底部的「訂單助手」 ──
+function toggleTaskAssist(orderId) {
   const safeId = domSafeId(orderId);
-  const row = document.getElementById('tools-' + safeId);
-  const arrow = document.getElementById('arrow-' + safeId);
-  if (!row) return;
-  const isOpen = row.style.display !== 'none';
-  if (isOpen) {
-    row.style.display = 'none';
+  const wrap = document.getElementById('tools-' + safeId);
+  const arrow = document.getElementById('assist-arrow-' + safeId);
+  if (!wrap) return;
+  if (taskAssistExpanded.has(orderId)) {
+    taskAssistExpanded.delete(orderId);
+    wrap.style.display = 'none';
     if (arrow) arrow.textContent = '▶';
   } else {
-    if (row.dataset.rendered !== '1') {
-      renderOrderTools(orderId);
-      row.dataset.rendered = '1';
-    }
-    row.style.display = '';
+    taskAssistExpanded.add(orderId);
+    renderOrderTools(orderId);
+    wrap.style.display = 'block';
     if (arrow) arrow.textContent = '▼';
   }
 }
 
-// 單張工作卡展開／收合（可同時展開多張）
+// 單張工作卡展開／收合（可同時展開多張，狀態會記住）
 function toggleToolCard(bodyId) {
   const body = document.getElementById(bodyId);
   const arrow = document.getElementById('arrow-' + bodyId);
   if (!body) return;
-  const isOpen = body.style.display !== 'none';
-  body.style.display = isOpen ? 'none' : '';
-  if (arrow) arrow.textContent = isOpen ? '▶' : '▼';
+  const willOpen = body.style.display === 'none';
+  body.style.display = willOpen ? '' : 'none';
+  toolCardState[bodyId] = willOpen;
+  if (arrow) arrow.textContent = willOpen ? '▼' : '▶';
 }
 
-// ── 4 則 LINE 訊息模板 ──
+// ── LINE 訊息模板（文字照門市提供的版本）──
 function buildOrderCreatedMessage(orderId, link) {
   const displayId = fmtOrderId(orderId);
-  return `您好，感謝您訂購 98GO 電動車 😊
+  return `您好，感謝訂購 98GO 電動車 😊
 
-您的訂單編號：${displayId}
+訂單編號：${displayId}
 
 接下來我們會開始為您準備車輛及相關安裝作業。
 
@@ -2243,15 +2369,17 @@ ${link}
 ・保固範圍
 ・日常保養注意事項
 
-您可以撥空點擊連結詳閱。
+請撥空點擊連結詳閱。
 
 待車輛準備完成後，我們會再通知您安排交車，請留意 LINE 訊息，謝謝您。`;
 }
 
+// 領牌前通知：「___月___日(星期__)」由人員直接在文字框內手動填寫
 function buildPreLicenseMessage() {
   return `您好，您的車輛即將安排辦理驗車及領牌。
 
-再麻煩您撥空攜帶以下資料至門市：
+再麻煩您撥空於___月___日(星期__)，
+攜帶以下資料至門市：
 
 ・車主身分證正本
 ・車主印章
@@ -2271,7 +2399,7 @@ function buildPickupMessage(order, orderId) {
   const plateLine = plate ? ('\n・車牌號碼：' + plate) : '';
   return `您好，您的車輛已準備完成，可以安排交車囉 😊
 
-您的訂單編號：${displayId}
+訂單編號：${displayId}
 
 車輛資料如下：
 ・車款：${model}
@@ -2286,9 +2414,9 @@ function buildDeliveryDoneMessage(orderId, link) {
   const displayId = fmtOrderId(orderId);
   return `您好，今天已順利完成交車 😊
 
-您的訂單編號：${displayId}
+訂單編號：${displayId}
 
-感謝您選擇 98GO 電動車，希望您會喜歡這台新車。
+感謝選擇 98GO 電動車，希望您會喜歡這台新車。
 
 您的購車資料、保固內容及保養注意事項，都可以隨時透過以下收據連結查看：
 ${link}
@@ -2325,7 +2453,7 @@ function fallbackCopyMessage(ta, onDone) {
 
 // ── 呼叫 GAS：擴充後的 action=editOrder（車架/馬達/車牌）──
 function callUpdateOrderTools(orderId, updates, callback, _isRetry) {
-  const fieldMap = { frame:'車架號碼', motor:'馬達編號', plate:'車牌號碼', delivery:'預計交車日' };
+  const fieldMap = { frame:'車架號碼', motor:'馬達編號', plate:'車牌號碼', delivery:'預計交車日', deliveryMethod:'交付' };
   const cbName = 'cb_tools_' + Date.now() + '_' + Math.floor(Math.random()*100000);
   const qs = Object.keys(updates).map(k => `${k}=${encodeURIComponent(updates[k])}`).join('&');
   const url = `${APPS_SCRIPT_URL}?action=reportEditOrder&orderId=${encodeURIComponent(orderId)}&${qs}&token=${encodeURIComponent(getReportSessionToken())}&callback=${cbName}`;
@@ -2365,102 +2493,87 @@ function callUpdateOrderTools(orderId, updates, callback, _isRetry) {
   }, 20000);
 }
 
-// ── 儲存車架號碼 ──
-function saveOrderFrame(orderId) {
+// ── 車輛登記：車架／車牌／馬達同一頁填寫、一次儲存（只送出有改動的欄位）──
+function saveVehicleReg(orderId) {
   const safeId = domSafeId(orderId);
-  const frameInput = document.getElementById('frame-input-' + safeId);
-  const errEl = document.getElementById('frame-err-' + safeId);
-  const btn = document.getElementById('frame-save-btn-' + safeId);
-  const frame = (frameInput.value || '').trim();
-  errEl.textContent = '';
-  if (!frame) { errEl.textContent = '請輸入車架號碼'; return; }
-  frameInput.value = frame;
-  const orig = btn.textContent;
-  btn.disabled = true; btn.textContent = '…';
-  callUpdateOrderTools(orderId, { frame }, (ok, msg) => {
-    if (ok) {
-      btn.textContent = '✅';
-      setTimeout(() => { btn.disabled = false; btn.textContent = orig; }, 1200);
-      refreshOrderToolsCard(orderId);
-    } else {
-      btn.disabled = false; btn.textContent = orig;
-      errEl.textContent = '儲存失敗：' + (msg || '請稍後再試，資料尚未存入');
+  const order = allData.find(r => getVal(r,'單號') === orderId);
+  if (!order) return;
+  const light = isLightVehicle(order);
+  const btn = document.getElementById('reg-save-' + safeId);
+  const msg = document.getElementById('reg-msg-' + safeId);
+  const read = (k) => { const el = document.getElementById(k + '-input-' + safeId); return el ? (el.value || '').trim() : null; };
+  const updates = {};
+  const frame = read('frame'); if (frame !== null && frame !== getVal(order,'車架號碼')) updates.frame = frame;
+  if (!light) {
+    let plate = read('plate');
+    if (plate !== null) {
+      plate = plate.toUpperCase();
+      const pe = document.getElementById('plate-input-' + safeId); if (pe) pe.value = plate;
+      if (plate !== getVal(order,'車牌號碼')) updates.plate = plate;
     }
-  });
-}
-
-// ── 儲存馬達編號 ──
-function saveOrderMotor(orderId) {
-  const safeId = domSafeId(orderId);
-  const motorInput = document.getElementById('motor-input-' + safeId);
-  const btn = document.getElementById('motor-save-btn-' + safeId);
-  const motor = (motorInput.value || '').trim();
-  motorInput.value = motor;
-  const orig = btn.textContent;
-  btn.disabled = true; btn.textContent = '…';
-  callUpdateOrderTools(orderId, { motor }, (ok, msg) => {
-    if (ok) {
-      btn.textContent = '✅';
-      setTimeout(() => { btn.disabled = false; btn.textContent = orig; }, 1200);
-      refreshOrderToolsCard(orderId);
-    } else {
-      btn.disabled = false; btn.textContent = orig;
-      alert('儲存失敗：' + (msg || '請稍後再試，資料尚未存入'));
-    }
-  });
-}
-
-// ── 儲存車牌號碼 ──
-function saveOrderPlate(orderId) {
-  const safeId = domSafeId(orderId);
-  const plateInput = document.getElementById('plate-input-' + safeId);
-  const errEl = document.getElementById('plate-err-' + safeId);
-  const btn = document.getElementById('plate-save-btn-' + safeId);
-  let plate = (plateInput.value || '').trim().toUpperCase();
-  plateInput.value = plate;
-  errEl.textContent = '';
-  errEl.style.color = 'var(--accent)';
-  if (plate && !/^[A-Z0-9]{2,4}-?[A-Z0-9]{2,4}$/.test(plate)) {
-    errEl.textContent = '⚠️ 格式看起來不太一樣，確認無誤仍可直接儲存';
-    errEl.style.color = 'var(--amber)';
+    const motor = read('motor'); if (motor !== null && motor !== getVal(order,'馬達編號')) updates.motor = motor;
   }
+  msg.style.color = 'var(--gray5)';
+  if (!Object.keys(updates).length) { msg.textContent = '沒有需要儲存的變更'; return; }
+  const warn = (updates.plate && !/^[A-Z0-9]{2,4}-?[A-Z0-9]{2,4}$/.test(updates.plate)) ? '（車牌格式看起來不太一樣，請確認）' : '';
   const orig = btn.textContent;
-  btn.disabled = true; btn.textContent = '…';
-  callUpdateOrderTools(orderId, { plate }, (ok, msg) => {
+  btn.disabled = true; btn.textContent = '儲存中…'; msg.textContent = '';
+  callUpdateOrderTools(orderId, updates, (ok, errMsg) => {
     if (ok) {
-      btn.textContent = '✅';
-      setTimeout(() => { btn.disabled = false; btn.textContent = orig; }, 1200);
-      refreshOrderToolsCard(orderId);
+      // 資料已寫進本地，重繪整張任務清單（狀態徽章／流程圖／篩選會跟著更新），訂單助手維持展開
+      renderTasks();
+      const m2 = document.getElementById('reg-msg-' + safeId);
+      if (m2) { m2.style.color = 'var(--green)'; m2.textContent = '✅ 已儲存' + warn; }
     } else {
       btn.disabled = false; btn.textContent = orig;
-      errEl.style.color = 'var(--accent)';
-      errEl.textContent = '儲存失敗：' + (msg || '請稍後再試，資料尚未存入');
+      msg.style.color = 'var(--accent)';
+      msg.textContent = '儲存失敗：' + (errMsg || '請稍後再試，資料尚未存入');
     }
   });
 }
 
-// 儲存成功後，只重繪這一筆訂單的訂單助手內容（保持展開、不影響其他列）
-function refreshOrderToolsCard(orderId) {
-  renderOrderTools(orderId);
+// ── 交付方式（自取／託運／司機）：下拉選擇後自動儲存 ──
+function saveDeliveryMethod(orderId, sel) {
+  const order = allData.find(r => getVal(r,'單號') === orderId);
+  const prev = order ? getVal(order,'交付') : '';
+  const val = sel.value;
+  sel.disabled = true;
+  callUpdateOrderTools(orderId, { deliveryMethod: val }, (ok, msg) => {
+    sel.disabled = false;
+    if (!ok) { sel.value = prev; alert('交付方式儲存失敗：' + (msg || '請稍後再試，資料尚未存入')); }
+  });
 }
 
-// ── 渲染「訂單助手」5 張工作卡（車架／車牌已移到主列表直接編輯）──
+// ── 渲染「訂單助手」工作卡（在任務清單卡片底部）：車輛登記／訂單詳情／訂車完成／領牌前通知／通知取車／電池使用提醒／交車完成 ──
 function renderOrderTools(orderId) {
   const safeId = domSafeId(orderId);
   const row = document.getElementById('tools-' + safeId);
   if (!row) return;
   const order = allData.find(r => getVal(r,'單號') === orderId);
-  if (!order) { row.querySelector('td').innerHTML = '<div class="order-tools">找不到訂單資料</div>'; return; }
+  if (!order) { row.innerHTML = '<div class="order-tools">找不到訂單資料</div>'; return; }
 
+  const light = isLightVehicle(order);
   const frame = getVal(order,'車架號碼');
   const plate = getVal(order,'車牌號碼');
+  const motor = getVal(order,'馬達編號');
 
   const pickupSummary = frame ? `<span class="tool-card-summary ok">✅ 可產生通知</span>` : `<span class="tool-card-summary">尚未填寫車架號碼</span>`;
+  const regDone = frame && (light || plate);
+  const regSummary = regDone ? `<span class="tool-card-summary ok">✅ 已登記</span>` : `<span class="tool-card-summary">尚未登記完整</span>`;
 
-  const c0 = 'c0-' + safeId, c1 = 'c1-' + safeId, c2 = 'c2-' + safeId, c3 = 'c3-' + safeId, c5 = 'c5-' + safeId, c6 = 'c6-' + safeId;
+  const c0 = 'c0-' + safeId, c1 = 'c1-' + safeId, c2 = 'c2-' + safeId, c3 = 'c3-' + safeId, c5 = 'c5-' + safeId, c6 = 'c6-' + safeId, cr = 'cr-' + safeId;
   const msg1id = 'msg1-' + safeId, msg2id = 'msg2-' + safeId, msg5id = 'msg5-' + safeId, msg6id = 'msg6-' + safeId, msgBatId = 'msgBat-' + safeId;
   // 收據連結改由 loadOrderToolsReceiptLink() 非同步取得（見下方渲染完成後的呼叫），
   // 這裡先不產生連結，避免出現沒有 token 的 receipt.html?id=... 網址。
+
+  // 各工作卡展開狀態：用過就記住；沒操作過的「車輛登記」在資料還沒登記完整時預設展開
+  const isOpen = (id, def) => (id in toolCardState) ? toolCardState[id] : !!def;
+  const dsp = (id, def) => isOpen(id, def) ? '' : 'none';
+  const arw = (id, def) => isOpen(id, def) ? '▼' : '▶';
+
+  // 領牌前通知的日期是人員手動填的，重繪時保留已輸入的內容
+  const prevMsg2El = document.getElementById(msg2id);
+  const prevMsg2 = prevMsg2El ? prevMsg2El.value : '';
 
   // 電池使用提醒卡：用 AX（實際出貨電池編號）精確比對「電池電壓」F欄
   const shipBatteryCode = getVal(order,'實際出貨電池編號');
@@ -2531,15 +2644,34 @@ function renderOrderTools(orderId) {
       }).join('')
     : '<div><span class="lbl">加購</span>無加購項目</div>';
 
-  row.querySelector('td').innerHTML = `
+  const regFields = light
+    ? `<div><label>車架號碼</label><input type="text" id="frame-input-${safeId}" value="${escAttr(frame)}" placeholder="輸入車架號碼" autocomplete="off"></div>`
+    : `<div><label>車架號碼</label><input type="text" id="frame-input-${safeId}" value="${escAttr(frame)}" placeholder="輸入車架號碼" autocomplete="off"></div>
+       <div><label>車牌號碼</label><input type="text" id="plate-input-${safeId}" value="${escAttr(plate)}" placeholder="例：ABC-1234" autocomplete="off" style="text-transform:uppercase;"></div>
+       <div><label>馬達編號</label><input type="text" id="motor-input-${safeId}" value="${escAttr(motor)}" placeholder="輸入馬達編號" autocomplete="off"></div>`;
+
+  row.innerHTML = `
     <div class="order-tools">
-      <div class="order-tools-title">📋 訂單助手</div>
+      <div class="tool-card">
+        <div class="tool-card-head" onclick="toggleToolCard('${cr}')">
+          <span class="tool-card-title"><span id="arrow-${cr}">${arw(cr, !regDone)}</span> 🔖 車輛登記</span>
+          ${regSummary}
+        </div>
+        <div class="tool-card-body" id="${cr}" style="display:${dsp(cr, !regDone)};">
+          <div class="reg-grid">${regFields}</div>
+          ${light ? '<div style="font-size:11.5px;color:var(--gray4);">電輔車免掛牌、不需登記車牌與馬達編號。</div>' : ''}
+          <div class="tool-btn-row">
+            <button class="tool-btn copy" id="reg-save-${safeId}" onclick="saveVehicleReg('${escAttr(orderId)}')">儲存登記</button>
+            <span class="reg-msg" id="reg-msg-${safeId}"></span>
+          </div>
+        </div>
+      </div>
 
       <div class="tool-card">
         <div class="tool-card-head" onclick="toggleToolCard('${c0}')">
-          <span class="tool-card-title"><span id="arrow-${c0}">▶</span> 📋 訂單詳情</span>
+          <span class="tool-card-title"><span id="arrow-${c0}">${arw(c0)}</span> 📋 訂單詳情</span>
         </div>
-        <div class="tool-card-body" id="${c0}" style="display:none;">
+        <div class="tool-card-body" id="${c0}" style="display:${dsp(c0)};">
           <div class="tool-readonly-list">
             <div><span class="lbl">訂車日</span>${escHtml(dealDate)||'—'}</div>
             <div><span class="lbl">預計交車日</span>${escHtml(expectedDelivery)||'—'}</div>
@@ -2557,10 +2689,10 @@ function renderOrderTools(orderId) {
 
       <div class="tool-card">
         <div class="tool-card-head" onclick="toggleToolCard('${c1}')">
-          <span class="tool-card-title"><span id="arrow-${c1}">▶</span> 🚗 訂車完成</span>
+          <span class="tool-card-title"><span id="arrow-${c1}">${arw(c1)}</span> 🚗 訂車完成</span>
           <span class="tool-card-summary ok">✅ 保固收據已建立</span>
         </div>
-        <div class="tool-card-body" id="${c1}" style="display:none;">
+        <div class="tool-card-body" id="${c1}" style="display:${dsp(c1)};">
           <div class="tool-btn-row" style="margin-top:12px;">
             <a class="tool-btn link" id="rlink1-${safeId}" href="#" target="_blank" rel="noopener">開啟收據</a>
           </div>
@@ -2571,29 +2703,30 @@ function renderOrderTools(orderId) {
         </div>
       </div>
 
-      <div class="tool-card">
+      ${light ? '' : `<div class="tool-card">
         <div class="tool-card-head" onclick="toggleToolCard('${c2}')">
-          <span class="tool-card-title"><span id="arrow-${c2}">▶</span> 📄 領牌前通知</span>
+          <span class="tool-card-title"><span id="arrow-${c2}">${arw(c2)}</span> 📄 領牌前通知</span>
         </div>
-        <div class="tool-card-body" id="${c2}" style="display:none;">
+        <div class="tool-card-body" id="${c2}" style="display:${dsp(c2)};">
+          <div style="font-size:11.5px;color:var(--gray4);margin-top:10px;">⚠️ 複製前請先在下方文字框內，把「___月___日(星期__)」填成實際日期</div>
           <textarea class="msg-preview" id="${msg2id}"></textarea>
           <div class="tool-btn-row">
             <button class="tool-btn copy" onclick="copyOrderMessage('${msg2id}', this)">複製訊息</button>
           </div>
         </div>
-      </div>
+      </div>`}
 
       <div class="tool-card">
         <div class="tool-card-head" onclick="toggleToolCard('${c5}')">
-          <span class="tool-card-title"><span id="arrow-${c5}">▶</span> 🎥 通知取車</span>
+          <span class="tool-card-title"><span id="arrow-${c5}">${arw(c5)}</span> 🎥 通知取車</span>
           ${pickupSummary}
         </div>
-        <div class="tool-card-body" id="${c5}" style="display:none;">
+        <div class="tool-card-body" id="${c5}" style="display:${dsp(c5)};">
           <div class="tool-readonly-list">
             <div><span class="lbl">車款</span>${escHtml(getVal(order,'車款'))||'—'}</div>
             <div><span class="lbl">顏色</span>${escHtml(getVal(order,'顏色'))||'—'}</div>
             <div><span class="lbl">車架號碼</span>${escHtml(frame)||'尚未填寫'}</div>
-            <div><span class="lbl">車牌號碼</span>${escHtml(plate)||'尚未填寫'}</div>
+            <div><span class="lbl">車牌號碼</span>${light ? '免掛牌' : (escHtml(plate)||'尚未填寫')}</div>
           </div>
           <textarea class="msg-preview" id="${msg5id}"></textarea>
           <div class="tool-btn-row">
@@ -2604,19 +2737,19 @@ function renderOrderTools(orderId) {
 
       <div class="tool-card">
         <div class="tool-card-head" onclick="toggleToolCard('${c3}')">
-          <span class="tool-card-title"><span id="arrow-${c3}">▶</span> 🔋 電池使用提醒</span>
+          <span class="tool-card-title"><span id="arrow-${c3}">${arw(c3)}</span> 🔋 電池使用提醒</span>
           ${batterySummary}
         </div>
-        <div class="tool-card-body" id="${c3}" style="display:none;">
+        <div class="tool-card-body" id="${c3}" style="display:${dsp(c3)};">
           ${batteryBodyHtml}
         </div>
       </div>
 
       <div class="tool-card">
         <div class="tool-card-head" onclick="toggleToolCard('${c6}')">
-          <span class="tool-card-title"><span id="arrow-${c6}">▶</span> 🎉 交車完成</span>
+          <span class="tool-card-title"><span id="arrow-${c6}">${arw(c6)}</span> 🎉 交車完成</span>
         </div>
-        <div class="tool-card-body" id="${c6}" style="display:none;">
+        <div class="tool-card-body" id="${c6}" style="display:${dsp(c6)};">
           <div class="tool-btn-row" style="margin-top:12px;">
             <a class="tool-btn link" id="rlink6-${safeId}" href="#" target="_blank" rel="noopener">開啟收據</a>
           </div>
@@ -2633,7 +2766,7 @@ function renderOrderTools(orderId) {
   // 訊息內容一律用 .value 賦值（不走 innerHTML），避免資料中的 < > & 等符號破壞畫面
   // 「訂車完成」「交車完成」需要收據連結，先顯示產生中，non-blocking 拿到 token 後再補上完整訊息
   document.getElementById(msg1id).value = '收據連結產生中…';
-  document.getElementById(msg2id).value = buildPreLicenseMessage();
+  const m2 = document.getElementById(msg2id); if (m2) m2.value = prevMsg2 || buildPreLicenseMessage();
   document.getElementById(msg5id).value = buildPickupMessage(order, orderId);
   document.getElementById(msg6id).value = '收據連結產生中…';
   if (batteryMsgText) document.getElementById(msgBatId).value = batteryMsgText;
@@ -2643,7 +2776,7 @@ function renderOrderTools(orderId) {
 
 // loadData() 由密碼驗證通過後呼叫
 // 若本次 session 已經有 token，直接載入（token 若已過期，loadData() 會自動導回登入畫面）
-if (getReportSessionToken()) { loadData(); loadReportProductMaster(); loadBatteryVoltageData(); }
+if (getReportSessionToken()) { loadData(); loadReportProductMaster(); loadBatteryVoltageData(); loadExtraLists(); }
 </script>
 
 <!-- 登記收款 Modal -->
