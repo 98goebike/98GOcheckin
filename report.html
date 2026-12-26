@@ -1632,7 +1632,7 @@ const DEFAULT_ADDON_ABBR = {
 };
 let addonAbbrMap = Object.assign({}, DEFAULT_ADDON_ABBR);
 // 交付下拉選項：優先用商品清單試算表「交付選項」分頁（「選項」一欄），載入失敗用預設
-let deliveryOptions = ['自取','託運'];
+let deliveryOptions = ['自取','翔順','MARK','阿俊'];
 
 async function fetchProductTab(name) {
   const url = `https://docs.google.com/spreadsheets/d/${PRODUCT_SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(name)}&headers=1&_ts=${Date.now()}`;
